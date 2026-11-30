@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>منصة الدراسة والاختبارات | Study & MCQ PDF Library</title>
+
+  <!-- إعدادات تطبيق الويب التقدمي للهواتف (PWA Meta Tags) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="مكتبة PDF والاختبارات" />
+  <meta name="theme-color" content="#4f46e5" />
+
+  <!-- خطوط عربية وإنجليزية عصرية -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Inter', 'sans-serif'],
+            en: ['Inter', 'Cairo', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* مراعاة الحواف الآمنة في الآيفون والأندرويد */
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+    }
+
+    body {
+      padding-top: var(--sat);
+      padding-bottom: calc(84px + var(--sab));
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    @media (min-width: 768px) {
+      body {
+        padding-bottom: 2rem;
+      }
+    }
+
+    /* منع التكبير التلقائي في متصفح Safari عند الكتابة */
+    input, select, textarea {
+      font-size: 16px !important;
+    }
+
+    .touch-btn {
+      min-height: 46px;
+      touch-action: manipulation;
+    }
+
+    .bottom-nav-safe {
+      padding-bottom: calc(0.5rem + var(--sab));
+    }
+
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.45);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen select-none sm:select-auto">
+
+  <!-- ==================== الشريط العلوي (Header) ==================== -->
+  <header class="sticky top-0 z-40 backdrop-blur-lg bg-white/85 dark:bg-slate-900/85 border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      
+      <!-- الشعار والعنوان -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20 shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 id="app-title" class="font-bold text-base sm:text-lg leading-tight text-slate-900 dark:text-white">مكتبة PDF والاختبارات</h1>
+          <span id="role-badge" class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">
+            واجهة العامة
+          </span>
+        </div>
+      </div>
+
+      <!-- أزرار التنقل لسطح المكتب (Desktop Nav) -->
+      <nav id="desktop-nav" class="hidden md:flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+        <button onclick="switchTab('quizzes')" data-tab="quizzes" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span data-i18n="navQuizzes">الاختبارات</span>
+        </button>
+        <button onclick="switchTab('library')" data-tab="library" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          <span data-i18n="navLibrary">ملفات PDF</span>
+        </button>
+        <button id="desktop-admin-tab" onclick="switchTab('admin')" data-tab="admin" class="nav-btn hidden px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-amber-600 dark:text-amber-400">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span data-i18n="navAdmin">لوحة المالك</span>
+        </button>
+      </nav>
+
+      <!-- أدوات التحكم (اللغة، الوضع الليلي، دخول المالك) -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button onclick="toggleLanguage()" title="تغيير اللغة / Switch Language" class="w-10 h-10 rounded-xl flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition">
+          <span id="lang-label">EN</span>
+        </button>
+
+        <button onclick="toggleTheme()" title="الوضع الليلي / Dark Mode" class="w-10 h-10 rounded-xl flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">
+          <svg id="theme-icon-sun" class="w-5 h-5 hidden text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="theme-icon-moon" class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+
+        <button id="auth-btn" onclick="handleAuthClick()" class="px-3 h-10 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 bg-slate-900 text-white hover:bg-slate-800 dark:bg-brand-600 dark:hover:bg-brand-500 transition shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          <span id="auth-btn-text" data-i18n="ownerLogin">دخول المالك</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== المحتوى الرئيسي (Main Container) ==================== -->
+  <main class="max-w-5xl mx-auto px-4 pt-5 pb-8">
+
+    <!-- 1. قسم الاختبارات (Quizzes Section) -->
+    <section id="section-quizzes" class="fade-in space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white" data-i18n="quizzesHeader">الاختبارات التفاعلية (MCQ)</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400" data-i18n="quizzesSub">اختر ملف PDF لبدء الاختبار التفاعلي أو مراجعة الأسئلة والإجابات</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="quiz-subject-filter" onchange="renderQuizzesView()" class="w-full sm:w-auto px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border-none text-sm font-medium focus:ring-2 focus:ring-brand-500">
+            <option value="all" data-i18n="allSubjects">جميع ملفات PDF</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="quizzes-container"></div>
+    </section>
+
+    <!-- 2. قسم المكتبة وملفات PDF فقط (PDF Library Section) -->
+    <section id="section-library" class="hidden fade-in space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white" data-i18n="libraryHeader">مكتبة ملفات PDF والمحاضرات</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400" data-i18n="librarySub">تصفح ملفات PDF، افتحها للمعاينة المباشرة، أو قم بتحميلها على جهازك</p>
+        </div>
+        <div class="relative w-full sm:w-64">
+          <input type="text" id="library-search" oninput="renderLibraryView()" placeholder="ابحث عن ملف PDF..." data-i18n-placeholder="searchFiles" class="w-full ps-9 pe-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <svg class="w-4 h-4 text-slate-400 absolute top-3.5 start-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+      </div>
+
+      <div id="library-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- 3. لوحة تحكم المالك (Owner Dashboard - مخفية تماماً عن العامة) -->
+    <section id="section-admin" class="hidden fade-in space-y-6">
+      <div class="bg-gradient-to-l from-brand-600 to-indigo-700 text-white p-5 rounded-2xl shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full font-semibold" data-i18n="adminBadge">وضع الإدارة الكامل</span>
+            <h2 class="text-xl sm:text-2xl font-bold mt-2" data-i18n="adminTitle">لوحة تحكم المالك</h2>
+            <p class="text-indigo-100 text-xs sm:text-sm mt-1" data-i18n="adminDesc">إضافة وإدارة ملفات PDF فقط، ربط أسئلة MCQ، والتحكم بالظهور للعامة.</p>
+          </div>
+          <div class="flex gap-3 text-center">
+            <div class="bg-white/15 backdrop-blur px-4 py-2.5 rounded-xl">
+              <div id="stat-files" class="text-2xl font-extrabold">0</div>
+              <div class="text-xs text-indigo-100" data-i18n="statFiles">ملف PDF</div>
+            </div>
+            <div class="bg-white/15 backdrop-blur px-4 py-2.5 rounded-xl">
+              <div id="stat-questions" class="text-2xl font-extrabold">0</div>
+              <div class="text-xs text-indigo-100" data-i18n="statQuestions">سؤال MCQ</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- تبويبات فرعية داخل لوحة المالك -->
+      <div class="flex gap-2 overflow-x-auto pb-1">
+        <button onclick="switchAdminSubTab('files')" id="admin-sub-files" class="touch-btn px-4 py-2 rounded-xl text-sm font-bold bg-brand-600 text-white shadow-sm shrink-0" data-i18n="manageFilesTab">
+          📄 إدارة ملفات PDF
+        </button>
+        <button onclick="switchAdminSubTab('mcqs')" id="admin-sub-mcqs" class="touch-btn px-4 py-2 rounded-xl text-sm font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 shrink-0" data-i18n="manageMcqsTab">
+          ❓ إدارة أسئلة MCQ
+        </button>
+        <button onclick="switchAdminSubTab('settings')" id="admin-sub-settings" class="touch-btn px-4 py-2 rounded-xl text-sm font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 shrink-0" data-i18n="adminSettingsTab">
+          🔐 إعدادات المالك
+        </button>
+      </div>
+
+      <!-- أ) إدارة ملفات PDF فقط -->
+      <div id="admin-panel-files" class="space-y-5">
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base flex items-center gap-2" data-i18n="uploadNewFile">➕ إضافة / رفع ملف PDF جديد</h3>
+            <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-400">PDF ONLY</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1 text-slate-500" data-i18n="fileTitleLabel">عنوان المحاضرة / الملف</label>
+              <input type="text" id="new-file-title" placeholder="مثال: محاضرة الفيزياء الطبية 1" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 focus:ring-2 focus:ring-brand-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1 text-slate-500" data-i18n="fileCategoryLabel">التصنيف / المادة</label>
+              <input type="text" id="new-file-category" placeholder="مثال: فيزياء الليزر" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 focus:ring-2 focus:ring-brand-500 outline-none" />
+            </div>
+          </div>
+
+          <!-- منطقة اختيار ملف PDF حصراً -->
+          <label for="file-upload-input" class="flex flex-col items-center justify-center p-7 border-2 border-dashed border-rose-300 dark:border-rose-800 rounded-2xl bg-rose-50/40 dark:bg-rose-950/15 cursor-pointer hover:bg-rose-50 dark:hover:bg-rose-950/30 transition text-center">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-2">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+            </div>
+            <span id="selected-file-name" class="text-sm font-bold text-slate-800 dark:text-slate-200" data-i18n="pickFilePrompt">اضغط لاختيار ملف PDF من جهازك</span>
+            <span class="text-xs text-rose-600 dark:text-rose-400 font-semibold mt-1" data-i18n="pickFileHint">يُسمح برفع ملفات بصيغة PDF فقط (.pdf)</span>
+            <input type="file" id="file-upload-input" class="hidden" accept=".pdf,application/pdf" onchange="handlePdfPicked(event)" />
+          </label>
+
+          <button onclick="addNewPdfFile()" class="touch-btn w-full sm:w-auto px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-md shadow-brand-500/20 transition" data-i18n="saveFileBtn">
+            حفظ ونشر ملف PDF
+          </button>
+        </div>
+
+        <!-- قائمة ملفات PDF لإدارتها -->
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <h3 class="font-bold text-base mb-4" data-i18n="allFilesManage">قائمة ملفات PDF المرفوعة (تحكم بالظهور والحذف)</h3>
+          <div id="admin-files-list" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- ب) إدارة أسئلة MCQ -->
+      <div id="admin-panel-mcqs" class="hidden space-y-5">
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-base" data-i18n="addMcqTitle">➕ إضافة سؤال اختيار من متعدد (MCQ)</h3>
+            <label class="cursor-pointer text-xs font-bold px-3 py-2 rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400 hover:opacity-90">
+              <span data-i18n="importJsonBtn">📥 استيراد أسئلة JSON</span>
+              <input type="file" accept=".json,application/json" class="hidden" onchange="importMcqsFromJson(event)" />
+            </label>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-500" data-i18n="linkToFileLabel">ربط السؤال بملف PDF:</label>
+            <select id="mcq-file-select" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none focus:ring-2 focus:ring-brand-500"></select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-500" data-i18n="questionTextLabel">نص السؤال:</label>
+            <textarea id="mcq-question-text" rows="2" placeholder="اكتب نص السؤال هنا..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1 text-slate-500">الخيار A (1)</label>
+              <input type="text" id="mcq-opt-0" placeholder="الخيار الأول" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1 text-slate-500">الخيار B (2)</label>
+              <input type="text" id="mcq-opt-1" placeholder="الخيار الثاني" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1 text-slate-500">الخيار C (3)</label>
+              <input type="text" id="mcq-opt-2" placeholder="الخيار الثالث" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1 text-slate-500">الخيار D (4)</label>
+              <input type="text" id="mcq-opt-3" placeholder="الخيار الرابع" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1 text-slate-500" data-i18n="correctAnswerLabel">الإجابة الصحيحة:</label>
+              <select id="mcq-correct-idx" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="0">الخيار A (1)</option>
+                <option value="1">الخيار B (2)</option>
+                <option value="2">الخيار C (3)</option>
+                <option value="3">الخيار D (4)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1 text-slate-500" data-i18n="explanationLabel">توضيح الإجابة (اختياري):</label>
+              <input type="text" id="mcq-explanation" placeholder="سبب اختيار هذه الإجابة..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+          </div>
+
+          <button onclick="addNewMcq()" class="touch-btn w-full sm:w-auto px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-md transition" data-i18n="saveMcqBtn">
+            إضافة السؤال للاختبار
+          </button>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <h3 class="font-bold text-base mb-4" data-i18n="manageExistingMcqs">الأسئلة المضافة حالياً</h3>
+          <div id="admin-mcqs-list" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- ج) إعدادات المالك -->
+      <div id="admin-panel-settings" class="hidden space-y-5">
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <h3 class="font-bold text-base" data-i18n="changePassTitle">🔐 تغيير كلمة مرور المالك</h3>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input type="password" id="new-admin-pass" placeholder="أدخل كلمة المرور الجديدة" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none focus:ring-2 focus:ring-brand-500" />
+            <button onclick="updateAdminPassword()" class="touch-btn px-6 py-2.5 rounded-xl bg-slate-900 dark:bg-brand-600 text-white font-bold" data-i18n="updatePassBtn">تحديث كلمة المرور</button>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          <h3 class="font-bold text-base" data-i18n="cloudSyncTitle">💾 إدارة البيانات والنسخ الاحتياطي</h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed" data-i18n="cloudSyncDesc">
+            يتم حفظ ملفات PDF والأسئلة في قاعدة بيانات سحابية مشتركة.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button onclick="exportBackupJson()" class="touch-btn px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">
+              ⬇️ تصدير الأسئلة والبيانات (JSON)
+            </button>
+            <button onclick="resetDemoData()" class="touch-btn px-4 py-2.5 rounded-xl bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-400 text-sm font-bold">
+              🔄 تحديث البيانات من الخادم
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== شريط التنقل السفلي للهواتف (Mobile Bottom Nav) ==================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800 bottom-nav-safe">
+    <div id="mobile-nav-grid" class="grid grid-cols-2 gap-2 px-3 pt-2 max-w-md mx-auto">
+      <button onclick="switchTab('quizzes')" data-tab="quizzes" class="mobile-nav-btn touch-btn flex flex-col items-center justify-center rounded-xl py-1.5 transition-all">
+        <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="text-xs font-bold" data-i18n="navQuizzes">الاختبارات</span>
+      </button>
+
+      <button onclick="switchTab('library')" data-tab="library" class="mobile-nav-btn touch-btn flex flex-col items-center justify-center rounded-xl py-1.5 transition-all">
+        <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+        <span class="text-xs font-bold" data-i18n="navLibrary">ملفات PDF</span>
+      </button>
+
+      <button id="mobile-admin-tab" onclick="switchTab('admin')" data-tab="admin" class="mobile-nav-btn hidden touch-btn flex flex-col items-center justify-center rounded-xl py-1.5 text-amber-600 dark:text-amber-400 transition-all">
+        <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="text-xs font-bold" data-i18n="navAdmin">الإدارة</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== نافذة تسجيل دخول المالك (بدون أي تلميح لكلمة المرور) ==================== -->
+  <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4 fade-in">
+      <div class="w-12 h-12 rounded-2xl bg-brand-100 dark:bg-brand-950 text-brand-600 dark:text-brand-400 flex items-center justify-center mx-auto">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+      </div>
+      <div class="text-center">
+        <h3 class="text-lg font-bold" data-i18n="modalLoginTitle">دخول المالك</h3>
+        <p class="text-xs text-slate-500 mt-1" data-i18n="modalLoginSub">أدخل كلمة المرور للمتابعة</p>
+      </div>
+
+      <div>
+        <input type="email" id="admin-email-input" autocomplete="username" placeholder="Email / البريد الإلكتروني" class="w-full mb-2 px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" dir="ltr" />
+        <input type="password" id="admin-password-input" autocomplete="off" onkeydown="if(event.key==='Enter') verifyAdminLogin()" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-center font-bold tracking-widest outline-none focus:ring-2 focus:ring-brand-500" />
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeLoginModal()" class="touch-btn flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold text-sm" data-i18n="cancelBtn">إلغاء</button>
+        <button onclick="verifyAdminLogin()" class="touch-btn flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md" data-i18n="loginSubmitBtn">دخول</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة فتح ومعاينة ملفات PDF (PDF Viewer Modal) ==================== -->
+  <div id="preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-2 sm:p-5">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-4xl h-[90vh] flex flex-col rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden fade-in">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-400">PDF</span>
+            <h3 id="preview-title" class="font-bold text-sm sm:text-base truncate">عنوان الملف</h3>
+          </div>
+          <span id="preview-meta" class="text-xs text-slate-500 block truncate mt-0.5">التصنيف</span>
+        </div>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <a id="preview-newtab-btn" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold flex items-center gap-1 transition">
+            <span>↗️</span>
+            <span class="hidden sm:inline" data-i18n="openExternalBtn">فتح بنافذة مستقلة</span>
+          </a>
+          <button id="preview-download-btn" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span data-i18n="downloadBtn">تحميل PDF</span>
+          </button>
+          <button onclick="closePreviewModal()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 hover:text-rose-600 flex items-center justify-center font-bold transition">✕</button>
+        </div>
+      </div>
+      <div id="preview-body" class="flex-1 bg-slate-100 dark:bg-slate-950 relative overflow-hidden"></div>
+    </div>
+  </div>
+
+  <!-- ==================== إشعار Toast أنيق بديل alert() ==================== -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+    <div id="toast-box" class="px-5 py-3 rounded-2xl shadow-xl text-sm font-bold text-white bg-slate-900 dark:bg-brand-600 flex items-center gap-2">
+      <span id="toast-msg">تم بنجاح</span>
+    </div>
+  </div>
+
+  <!-- ==================== البرمجة والمنطق التفاعلي (JavaScript) ==================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. إعدادات تطبيق الويب التقدمي (PWA Dynamic Manifest)
+     * =========================================================================
+     */
+    (function setupPWA() {
+      const manifest = {
+        name: "مكتبة PDF والاختبارات التفاعلية",
+        short_name: "مكتبة PDF",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#0f172a",
+        theme_color: "#4f46e5",
+        icons: [
+          {
+            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%234f46e5'/%3E%3Cpath d='M150 130h150l62 62v190H150z' fill='none' stroke='white' stroke-width='26'/%3E%3C/svg%3E",
+            sizes: "512x512",
+            type: "image/svg+xml"
+          }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const manifestURL = URL.createObjectURL(blob);
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = manifestURL;
+      document.head.appendChild(link);
+    })();
+
+    const CLOUD = window.supabase.createClient('https://aifwzgthzrbqawudtzvm.supabase.co','sb_publishable_Er5oafazCIHSNk5w2kAxoA_XxUedEdd',{auth:{persistSession:false,autoRefreshToken:true}});
+    const BUCKET='study-pdf-files';
+    function checked(result){if(result.error) throw result.error; return result.data;}
+    function owner(){if(!appState.isAdmin)throw Error('Owner login required');}
+    async function savePdfBlob(id,blob){owner(); if(blob.size>52428800)throw Error('PDF exceeds 50 MB'); if(await blob.slice(0,5).text()!=='%PDF-')throw Error('Invalid PDF'); checked(await CLOUD.storage.from(BUCKET).upload(id+'.pdf',blob,{contentType:'application/pdf',upsert:false}));}
+    async function getPdfBlob(id){try{return checked(await CLOUD.storage.from(BUCKET).download(id+'.pdf'));}catch(err){console.error(err);return null;}}
+    async function deletePdfBlob(id){owner();checked(await CLOUD.storage.from(BUCKET).remove([id+'.pdf']));}
+    function reportError(err){console.error(err);showToast(appState.lang==='ar'?'تعذر تنفيذ العملية. تحقق من الاتصال والصلاحيات.':'Operation failed. Check connection and permissions.',true);}
+    async function allRows(table,order){const rows=[];for(let offset=0;;offset+=500){const page=checked(await CLOUD.from(table).select('*').order(order).range(offset,offset+499));rows.push(...page);if(page.length<500)return rows;}}
+    async function refreshCloud(){const [files,questions]=await Promise.all([allRows('study_files','id'),allRows('study_questions','id')]);appState.data={files:files.map(f=>({...f,fileName:f.file_name,fileSize:f.file_size})).sort((a,b)=>b.date.localeCompare(a.date)),questions:questions.map(q=>({...q,fileId:q.file_id,correctIndex:q.correct_index}))};}
+    async function refreshView(){await refreshCloud();renderAll();}
+    function freshId(prefix){return prefix+crypto.randomUUID();}
+    
+
+    function createSamplePdfBlob(titleText, bodyLines) {
+      const sanitize = str => str.replace(/[^\x20-\x7E]/g, ' ').replace(/[()\\]/g, '');
+      const safeTitle = sanitize(titleText) || 'Study Lecture PDF';
+      const lines = [safeTitle, '----------------------------------------', ...bodyLines.map(sanitize)];
+
+      let textStream = 'BT\n/F1 16 Tf\n50 760 Td\n';
+      lines.forEach((line, idx) => {
+        if (idx === 1) textStream += '/F1 11 Tf\n0 -24 Td\n';
+        else if (idx > 1) textStream += '0 -20 Td\n';
+        textStream += `(${line}) Tj\n`;
+      });
+      textStream += 'ET';
+
+      const objects = [
+        '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+        '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+        '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n',
+        `4 0 obj\n<< /Length ${textStream.length} >>\nstream\n${textStream}\nendstream\nendobj\n`,
+        '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n'
+      ];
+
+      let pdf = '%PDF-1.4\n';
+      const offsets = [0];
+      for (const obj of objects) {
+        offsets.push(pdf.length);
+        pdf += obj;
+      }
+      const xrefStart = pdf.length;
+      pdf += `xref\n0 ${objects.length + 1}\n`;
+      pdf += '0000000000 65535 f \n';
+      for (let i = 1; i <= objects.length; i++) {
+        pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+      }
+      pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+
+      return new Blob([pdf], { type: 'application/pdf' });
+    }
+
+    /**
+     * =========================================================================
+     * 4. حالة التطبيق والبيانات الوصفية (State & Metadata Storage)
+     * =========================================================================
+     */
+    const STORAGE_KEY='study_cloud_preferences_v1';
+    let appState={lang:'ar',theme:'light',isAdmin:false,activeTab:'quizzes',activeQuiz:null,reviewModeFileId:null,pickedPdfFile:null,activeObjectUrls:[],data:{files:[],questions:[]}};
+    async function loadState(){try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');appState.lang=saved.lang==='en'?'en':'ar';appState.theme=saved.theme==='dark'?'dark':'light';}catch{} try{await refreshCloud();}catch(e){reportError(e);}}
+    function saveState(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({lang:appState.lang,theme:appState.theme}));}catch{}}
+    const I18N = {
+      ar: {
+        appTitle: 'مكتبة PDF والاختبارات',
+        publicBadge: 'واجهة العامة',
+        adminRoleBadge: 'وضع المالك',
+        navQuizzes: 'الاختبارات',
+        navLibrary: 'ملفات PDF',
+        navAdmin: 'لوحة المالك',
+        ownerLogin: 'دخول المالك',
+        ownerLogout: 'خروج / العامة',
+        quizzesHeader: 'الاختبارات التفاعلية (MCQ)',
+        quizzesSub: 'اختر ملف PDF لبدء الاختبار التفاعلي أو مراجعة الأسئلة والإجابات',
+        allSubjects: 'جميع ملفات PDF',
+        libraryHeader: 'مكتبة ملفات PDF والمحاضرات',
+        librarySub: 'تصفح ملفات PDF، افتحها للمعاينة المباشرة، أو قم بتحميلها على جهازك',
+        searchFiles: 'ابحث عن ملف PDF...',
+        startQuizBtn: 'ابدأ الاختبار',
+        reviewQuestionsBtn: 'مراجعة الأسئلة',
+        previewBtn: 'فتح PDF',
+        downloadBtn: 'تحميل PDF',
+        openExternalBtn: 'فتح بنافذة مستقلة',
+        questionsCount: 'سؤال',
+        noQuizzes: 'لا توجد اختبارات متاحة حالياً.',
+        noFiles: 'لا توجد ملفات PDF مطابقة لبحثك.',
+        modalLoginTitle: 'دخول المالك',
+        modalLoginSub: 'أدخل كلمة المرور للمتابعة',
+        cancelBtn: 'إلغاء',
+        loginSubmitBtn: 'دخول',
+        adminBadge: 'وضع الإدارة الكامل',
+        adminTitle: 'لوحة تحكم المالك',
+        adminDesc: 'إضافة وإدارة ملفات PDF فقط، ربط أسئلة MCQ، والتحكم بالظهور للعامة.',
+        statFiles: 'ملف PDF',
+        statQuestions: 'سؤال MCQ',
+        manageFilesTab: '📄 إدارة ملفات PDF',
+        manageMcqsTab: '❓ إدارة أسئلة MCQ',
+        adminSettingsTab: '🔐 إعدادات المالك',
+        uploadNewFile: '➕ إضافة / رفع ملف PDF جديد',
+        fileTitleLabel: 'عنوان المحاضرة / الملف',
+        fileCategoryLabel: 'التصنيف / المادة',
+        pickFilePrompt: 'اضغط لاختيار ملف PDF من جهازك',
+        pickFileHint: 'يُسمح برفع ملفات بصيغة PDF فقط (.pdf)',
+        saveFileBtn: 'حفظ ونشر ملف PDF',
+        allFilesManage: 'قائمة ملفات PDF المرفوعة (تحكم بالظهور والحذف)',
+        addMcqTitle: '➕ إضافة سؤال اختيار من متعدد (MCQ)',
+        importJsonBtn: '📥 استيراد أسئلة JSON',
+        linkToFileLabel: 'ربط السؤال بملف PDF:',
+        questionTextLabel: 'نص السؤال:',
+        correctAnswerLabel: 'الإجابة الصحيحة:',
+        explanationLabel: 'توضيح الإجابة (اختياري):',
+        saveMcqBtn: 'إضافة السؤال للاختبار',
+        manageExistingMcqs: 'الأسئلة المضافة حالياً',
+        changePassTitle: '🔐 تغيير كلمة مرور المالك',
+        updatePassBtn: 'تحديث كلمة المرور',
+        cloudSyncTitle: '💾 إدارة البيانات والنسخ الاحتياطي',
+        cloudSyncDesc: 'يتم حفظ ملفات PDF والأسئلة في قاعدة بيانات سحابية مشتركة.'
+      },
+      en: {
+        appTitle: 'PDF & MCQ Library',
+        publicBadge: 'Public View',
+        adminRoleBadge: 'Owner Mode',
+        navQuizzes: 'Quizzes',
+        navLibrary: 'PDF Files',
+        navAdmin: 'Owner Panel',
+        ownerLogin: 'Owner Login',
+        ownerLogout: 'Logout / Public',
+        quizzesHeader: 'Interactive MCQ Quizzes',
+        quizzesSub: 'Select a PDF lecture to start an interactive quiz or review Q&A',
+        allSubjects: 'All PDF Files',
+        libraryHeader: 'PDF Lectures Library',
+        librarySub: 'Browse PDF documents, open them directly, or download to your device',
+        searchFiles: 'Search PDF files...',
+        startQuizBtn: 'Start Quiz',
+        reviewQuestionsBtn: 'Review Q&A',
+        previewBtn: 'Open PDF',
+        downloadBtn: 'Download PDF',
+        openExternalBtn: 'Open in New Tab',
+        questionsCount: 'Questions',
+        noQuizzes: 'No quizzes available right now.',
+        noFiles: 'No matching PDF files found.',
+        modalLoginTitle: 'Owner Login',
+        modalLoginSub: 'Enter password to continue',
+        cancelBtn: 'Cancel',
+        loginSubmitBtn: 'Login',
+        adminBadge: 'Full Admin Control',
+        adminTitle: 'Owner Dashboard',
+        adminDesc: 'Upload and manage PDF files only, link MCQs, and control public visibility.',
+        statFiles: 'PDF Files',
+        statQuestions: 'MCQs',
+        manageFilesTab: '📄 Manage PDFs',
+        manageMcqsTab: '❓ Manage MCQs',
+        adminSettingsTab: '🔐 Owner Settings',
+        uploadNewFile: '➕ Upload / Add New PDF File',
+        fileTitleLabel: 'Lecture / PDF Title',
+        fileCategoryLabel: 'Category / Subject',
+        pickFilePrompt: 'Tap to choose a PDF file from your device',
+        pickFileHint: 'Only PDF files (.pdf) are accepted',
+        saveFileBtn: 'Save & Publish PDF',
+        allFilesManage: 'Uploaded PDF Files (Visibility & Delete)',
+        addMcqTitle: '➕ Add Multiple-Choice Question (MCQ)',
+        importJsonBtn: '📥 Import JSON MCQs',
+        linkToFileLabel: 'Link Question to PDF File:',
+        questionTextLabel: 'Question Text:',
+        correctAnswerLabel: 'Correct Answer:',
+        explanationLabel: 'Answer Explanation (Optional):',
+        saveMcqBtn: 'Add Question to Quiz',
+        manageExistingMcqs: 'Existing Questions',
+        changePassTitle: '🔐 Change Owner Password',
+        updatePassBtn: 'Update Password',
+        cloudSyncTitle: '💾 Data & Backup Management',
+        cloudSyncDesc: 'PDF files and questions are stored in the shared cloud database.'
+      }
+    };
+    
+
+    function applyTranslations() {
+      const dict = I18N[appState.lang];
+      document.documentElement.lang = appState.lang;
+      document.documentElement.dir = appState.lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('lang-label').textContent = appState.lang === 'ar' ? 'EN' : 'عربي';
+      document.getElementById('app-title').textContent = dict.appTitle;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (dict[key]) el.placeholder = dict[key];
+      });
+
+      updateRoleUI();
+    }
+
+    function toggleLanguage() {
+      appState.lang = appState.lang === 'ar' ? 'en' : 'ar';
+      saveState();
+      applyTranslations();
+      renderAll();
+    }
+
+    function applyTheme() {
+      const isDark = appState.theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('theme-icon-sun').classList.toggle('hidden', !isDark);
+      document.getElementById('theme-icon-moon').classList.toggle('hidden', isDark);
+    }
+
+    function toggleTheme() {
+      appState.theme = appState.theme === 'light' ? 'dark' : 'light';
+      saveState();
+      applyTheme();
+    }
+
+    /**
+     * =========================================================================
+     * 6. التنقل ونظام دخول المالك الآمن (بدون أي تلميحات)
+     * =========================================================================
+     */
+    function switchTab(tabName) {
+      if (tabName === 'admin' && !appState.isAdmin) {
+        openLoginModal();
+        return;
+      }
+      appState.activeTab = tabName;
+      appState.activeQuiz = null;
+      appState.reviewModeFileId = null;
+
+      ['quizzes', 'library', 'admin'].forEach(t => {
+        const sec = document.getElementById(`section-${t}`);
+        if (sec) sec.classList.toggle('hidden', t !== tabName);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.getAttribute('data-tab') === tabName;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('dark:bg-slate-900', active);
+        btn.classList.toggle('text-brand-600', active);
+        btn.classList.toggle('shadow-sm', active);
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const active = btn.getAttribute('data-tab') === tabName;
+        btn.classList.toggle('text-brand-600', active);
+        btn.classList.toggle('dark:text-brand-400', active);
+        btn.classList.toggle('bg-brand-50', active);
+        btn.classList.toggle('dark:bg-brand-950/50', active);
+        btn.classList.toggle('text-slate-500', !active);
+      });
+
+      renderAll();
+    }
+
+    async function handleAuthClick(){if(appState.isAdmin){const {error}=await CLOUD.auth.signOut();if(error){reportError(error);return;}appState.isAdmin=false;appState.data={files:[],questions:[]};updateRoleUI();switchTab('quizzes');try{await refreshView();}catch(e){reportError(e);}}else openLoginModal();}
+
+    function openLoginModal() {
+      const modal = document.getElementById('login-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('admin-password-input').value = '';
+      setTimeout(() => document.getElementById('admin-password-input').focus(), 100);
+    }
+
+    function closeLoginModal() {
+      const modal = document.getElementById('login-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('admin-password-input').value = '';
+    }
+
+    async function verifyAdminLogin(){const email=document.getElementById('admin-email-input').value.trim(),password=document.getElementById('admin-password-input').value;if(!email||!password){showToast('أدخل البريد وكلمة المرور',true);return;}try{const {user}=checked(await CLOUD.auth.signInWithPassword({email,password}));if(user?.app_metadata?.study_owner!==true){await CLOUD.auth.signOut();throw Error('Not an owner');}appState.isAdmin=true;await refreshCloud();closeLoginModal();updateRoleUI();switchTab('admin');showToast(appState.lang==='ar'?'تم تسجيل الدخول':'Logged in');}catch(e){appState.isAdmin=false;await CLOUD.auth.signOut();appState.data={files:[],questions:[]};updateRoleUI();switchTab('quizzes');try{await refreshView();}catch{}reportError(e);}}
+
+    function updateRoleUI() {
+      const dict = I18N[appState.lang];
+      const badge = document.getElementById('role-badge');
+      const authBtnText = document.getElementById('auth-btn-text');
+      const desktopAdminTab = document.getElementById('desktop-admin-tab');
+      const mobileAdminTab = document.getElementById('mobile-admin-tab');
+      const mobileNavGrid = document.getElementById('mobile-nav-grid');
+
+      if (appState.isAdmin) {
+        badge.textContent = dict.adminRoleBadge;
+        badge.className = 'inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
+        authBtnText.textContent = dict.ownerLogout;
+        desktopAdminTab.classList.remove('hidden');
+        mobileAdminTab.classList.remove('hidden');
+        mobileNavGrid.classList.remove('grid-cols-2');
+        mobileNavGrid.classList.add('grid-cols-3');
+      } else {
+        badge.textContent = dict.publicBadge;
+        badge.className = 'inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400';
+        authBtnText.textContent = dict.ownerLogin;
+        desktopAdminTab.classList.add('hidden');
+        mobileAdminTab.classList.add('hidden');
+        mobileNavGrid.classList.remove('grid-cols-3');
+        mobileNavGrid.classList.add('grid-cols-2');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 7. قسم الاختبارات التفاعلية (MCQ Quizzes)
+     * =========================================================================
+     */
+    function renderQuizzesView() {
+      const dict = I18N[appState.lang];
+      const container = document.getElementById('quizzes-container');
+      const filterSelect = document.getElementById('quiz-subject-filter');
+
+      const visibleFiles = appState.data.files.filter(f => appState.isAdmin || f.visible);
+
+      const currentFilter = filterSelect.value;
+      filterSelect.innerHTML = `<option value="all">${dict.allSubjects}</option>` +
+        visibleFiles.map(f => `<option value="${f.id}">${escapeHtml(f.title)}</option>`).join('');
+      if ([...filterSelect.options].some(o => o.value === currentFilter)) {
+        filterSelect.value = currentFilter;
+      }
+
+      if (appState.activeQuiz) {
+        renderActiveQuizScreen(container);
+        return;
+      }
+
+      if (appState.reviewModeFileId) {
+        renderReviewQuestionsScreen(container, appState.reviewModeFileId);
+        return;
+      }
+
+      const selectedFileId = filterSelect.value;
+      const targetFiles = selectedFileId === 'all'
+        ? visibleFiles
+        : visibleFiles.filter(f => f.id === selectedFileId);
+
+      const cardsHtml = targetFiles.map(file => {
+        const qs = appState.data.questions.filter(q => q.fileId === file.id);
+        if (qs.length === 0) return '';
+
+        return `
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300">
+                  ${escapeHtml(file.category || 'عام')}
+                </span>
+                <span class="text-xs font-bold text-slate-500">
+                  ${qs.length} ${dict.questionsCount}
+                </span>
+              </div>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white leading-snug">
+                ${escapeHtml(file.title)}
+              </h3>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-2">
+              <button onclick="startInteractiveQuiz('${file.id}')" class="touch-btn px-3 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                🎯 ${dict.startQuizBtn}
+              </button>
+              <button onclick="openReviewMode('${file.id}')" class="touch-btn px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs sm:text-sm font-bold transition">
+                📖 ${dict.reviewQuestionsBtn}
+              </button>
+            </div>
+          </div>
+        `;
+      }).filter(Boolean).join('');
+
+      if (!cardsHtml) {
+        container.innerHTML = `
+          <div class="text-center py-14 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <p class="text-slate-500 font-semibold">${dict.noQuizzes}</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${cardsHtml}</div>`;
+      }
+    }
+
+    function startInteractiveQuiz(fileId) {
+      const qs = appState.data.questions.filter(q => q.fileId === fileId);
+      if (!qs.length) return;
+      appState.activeQuiz = {
+        fileId,
+        questions: qs,
+        currentIndex: 0,
+        score: 0,
+        selectedOption: null,
+        answered: false,
+        isFinished: false
+      };
+      renderQuizzesView();
+    }
+
+    function renderActiveQuizScreen(container) {
+      const qState = appState.activeQuiz;
+      const file = appState.data.files.find(f => f.id === qState.fileId);
+
+      if (qState.isFinished) {
+        const percent = Math.round((qState.score / qState.questions.length) * 100);
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-lg text-center max-w-lg mx-auto space-y-5 fade-in">
+            <div class="w-20 h-20 rounded-full mx-auto flex items-center justify-center text-3xl font-extrabold ${percent >= 50 ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950' : 'bg-rose-100 text-rose-600 dark:bg-rose-950'}">
+              ${percent}%
+            </div>
+            <div>
+              <h3 class="text-xl font-extrabold">اكتمل الاختبار!</h3>
+              <p class="text-sm text-slate-500 mt-1">${escapeHtml(file?.title || '')}</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 font-bold text-base">
+              النتيجة: <span class="text-brand-600 dark:text-brand-400">${qState.score}</span> من <span class="text-slate-700 dark:text-slate-300">${qState.questions.length}</span> إجابات صحيحة
+            </div>
+            <div class="flex gap-3">
+              <button onclick="exitQuizOrReview()" class="touch-btn flex-1 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">العودة للاختبارات</button>
+              <button onclick="startInteractiveQuiz('${qState.fileId}')" class="touch-btn flex-1 py-3 rounded-xl bg-brand-600 text-white font-bold text-sm">إعادة الاختبار</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const currentQ = qState.questions[qState.currentIndex];
+      const progress = ((qState.currentIndex + 1) / qState.questions.length) * 100;
+
+      const optionsHtml = currentQ.options.map((opt, idx) => {
+        let btnStyle = 'border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 hover:border-brand-400';
+        let badge = '';
+
+        if (qState.answered) {
+          if (idx === currentQ.correctIndex) {
+            btnStyle = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 font-bold';
+            badge = '✅';
+          } else if (idx === qState.selectedOption) {
+            btnStyle = 'border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-200';
+            badge = '❌';
+          } else {
+            btnStyle = 'border-slate-200 dark:border-slate-800 opacity-60';
+          }
+        }
+
+        return `
+          <button onclick="selectQuizOption(${idx})" ${qState.answered ? 'disabled' : ''} class="touch-btn w-full text-start p-4 rounded-2xl border-2 transition-all flex items-center justify-between gap-3 ${btnStyle}">
+            <span class="text-sm sm:text-base">${escapeHtml(opt)}</span>
+            <span class="text-lg shrink-0">${badge}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-md max-w-2xl mx-auto space-y-5 fade-in">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+              <span>السؤال ${qState.currentIndex + 1} من ${qState.questions.length}</span>
+              <button onclick="exitQuizOrReview()" class="text-rose-500 hover:underline">إنهاء والخروج ✕</button>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-brand-600 transition-all duration-300" style="width: ${progress}%"></div>
+            </div>
+          </div>
+
+          <h3 class="text-base sm:text-lg font-extrabold leading-relaxed text-slate-900 dark:text-white">
+            ${escapeHtml(currentQ.question)}
+          </h3>
+
+          <div class="space-y-2.5">${optionsHtml}</div>
+
+          ${qState.answered ? `
+            <div class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900 text-xs sm:text-sm text-indigo-900 dark:text-indigo-200">
+              <strong>💡 التوضيح:</strong> ${escapeHtml(currentQ.explanation || 'تم تسجيل إجابتك.')}
+            </div>
+            <button onclick="nextQuizQuestion()" class="touch-btn w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-md transition">
+              ${qState.currentIndex + 1 < qState.questions.length ? 'السؤال التالي ←' : 'عرض النتيجة النهائية 🏆'}
+            </button>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function selectQuizOption(idx) {
+      const qState = appState.activeQuiz;
+      if (!qState || qState.answered) return;
+      qState.selectedOption = idx;
+      qState.answered = true;
+      if (idx === qState.questions[qState.currentIndex].correctIndex) {
+        qState.score++;
+      }
+      renderQuizzesView();
+    }
+
+    function nextQuizQuestion() {
+      const qState = appState.activeQuiz;
+      if (!qState) return;
+      if (qState.currentIndex + 1 < qState.questions.length) {
+        qState.currentIndex++;
+        qState.answered = false;
+        qState.selectedOption = null;
+      } else {
+        qState.isFinished = true;
+      }
+      renderQuizzesView();
+    }
+
+    function openReviewMode(fileId) {
+      appState.reviewModeFileId = fileId;
+      renderQuizzesView();
+    }
+
+    function renderReviewQuestionsScreen(container, fileId) {
+      const file = appState.data.files.find(f => f.id === fileId);
+      const qs = appState.data.questions.filter(q => q.fileId === fileId);
+
+      const listHtml = qs.map((q, i) => `
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">
+            <span class="text-brand-600 ms-1">#${i + 1}</span> ${escapeHtml(q.question)}
+          </div>
+          <div class="space-y-1.5">
+            ${q.options.map((opt, idx) => `
+              <div class="px-3.5 py-2 rounded-xl text-xs sm:text-sm ${idx === q.correctIndex ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-bold border border-emerald-300 dark:border-emerald-800' : 'bg-slate-50 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400'}">
+                ${idx === q.correctIndex ? '✅ ' : '• '} ${escapeHtml(opt)}
+              </div>
+            `).join('')}
+          </div>
+          ${q.explanation ? `<p class="text-xs text-slate-500 pt-1">💡 ${escapeHtml(q.explanation)}</p>` : ''}
+        </div>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="space-y-4 fade-in">
+          <div class="flex items-center justify-between bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <div>
+              <h3 class="font-bold text-base">مراجعة أسئلة: ${escapeHtml(file?.title || '')}</h3>
+              <span class="text-xs text-slate-500">الإجابات الصحيحة مظللة باللون الأخضر</span>
+            </div>
+            <button onclick="exitQuizOrReview()" class="touch-btn px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">رجوع</button>
+          </div>
+          <div class="space-y-3">${listHtml}</div>
+        </div>
+      `;
+    }
+
+    function exitQuizOrReview() {
+      appState.activeQuiz = null;
+      appState.reviewModeFileId = null;
+      renderQuizzesView();
+    }
+
+    /**
+     * =========================================================================
+     * 8. قسم مكتبة ملفات PDF فقط (فتح PDF + تحميل PDF)
+     * =========================================================================
+     */
+    function renderLibraryView() {
+      const dict = I18N[appState.lang];
+      const grid = document.getElementById('library-grid');
+      const query = (document.getElementById('library-search').value || '').trim().toLowerCase();
+
+      const files = appState.data.files.filter(f => {
+        if (!appState.isAdmin && !f.visible) return false;
+        if (!query) return true;
+        return f.title.toLowerCase().includes(query) || (f.category || '').toLowerCase().includes(query);
+      });
+
+      if (!files.length) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-14 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <p class="text-slate-500 font-semibold">${dict.noFiles}</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = files.map(file => {
+        const qCount = appState.data.questions.filter(q => q.fileId === file.id).length;
+        return `
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300">
+                  📄 PDF ${file.fileSize ? `• ${escapeHtml(file.fileSize)}` : ''}
+                </span>
+                <span class="text-xs text-slate-400">${escapeHtml(file.date || '')}</span>
+              </div>
+              <h3 class="font-bold text-base text-slate-900 dark:text-white line-clamp-2 mb-1">
+                ${escapeHtml(file.title)}
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                ${escapeHtml(file.category || 'عام')} ${qCount > 0 ? `• ${qCount} ${dict.questionsCount}` : ''}
+              </p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <button onclick="openPdfPreview('${file.id}')" class="touch-btn px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                👁️ ${dict.previewBtn}
+              </button>
+              <button onclick="downloadPdfFile('${file.id}')" class="touch-btn px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                ⬇️ ${dict.downloadBtn}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function openPdfPreview(fileId) {
+      const file = appState.data.files.find(f => f.id === fileId);
+      if (!file) return;
+
+      const blob = await getPdfBlob(file.id);
+      if (!blob) {
+        showToast(appState.lang === 'ar' ? 'تعذر العثور على ملف PDF' : 'PDF file not found', true);
+        return;
+      }
+
+      const pdfUrl = URL.createObjectURL(blob);
+      appState.activeObjectUrls.push(pdfUrl);
+
+      document.getElementById('preview-title').textContent = file.title;
+      document.getElementById('preview-meta').textContent = `${file.category || ''} • ${file.fileName}`;
+      document.getElementById('preview-download-btn').onclick = () => downloadPdfFile(file.id);
+      document.getElementById('preview-newtab-btn').href = pdfUrl;
+
+      const body = document.getElementById('preview-body');
+      body.innerHTML = `
+        <iframe src="${pdfUrl}#toolbar=1&navpanes=0" class="w-full h-full border-0" title="${escapeHtml(file.title)}"></iframe>
+      `;
+
+      const modal = document.getElementById('preview-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePreviewModal() {
+      const modal = document.getElementById('preview-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('preview-body').innerHTML = '';
+      while (appState.activeObjectUrls.length) {
+        URL.revokeObjectURL(appState.activeObjectUrls.pop());
+      }
+    }
+
+    async function downloadPdfFile(fileId) {
+      const file = appState.data.files.find(f => f.id === fileId);
+      if (!file) return;
+
+      const blob = await getPdfBlob(file.id);
+      if (!blob) {
+        showToast(appState.lang === 'ar' ? 'تعذر تحميل ملف PDF' : 'Unable to download PDF', true);
+        return;
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const safeName = (file.fileName || `${file.title}.pdf`).endsWith('.pdf')
+        ? (file.fileName || `${file.title}.pdf`)
+        : `${file.title}.pdf`;
+      a.download = safeName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      showToast(appState.lang === 'ar' ? 'جاري تحميل ملف PDF...' : 'Downloading PDF...');
+    }
+
+    /**
+     * =========================================================================
+     * 9. لوحة تحكم المالك (رفع وإدارة ملفات PDF فقط + أسئلة MCQ)
+     * =========================================================================
+     */
+    function switchAdminSubTab(sub) {
+      ['files', 'mcqs', 'settings'].forEach(s => {
+        document.getElementById(`admin-panel-${s}`).classList.toggle('hidden', s !== sub);
+        const btn = document.getElementById(`admin-sub-${s}`);
+        if (s === sub) {
+          btn.className = 'touch-btn px-4 py-2 rounded-xl text-sm font-bold bg-brand-600 text-white shadow-sm shrink-0';
+        } else {
+          btn.className = 'touch-btn px-4 py-2 rounded-xl text-sm font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 shrink-0';
+        }
+      });
+    }
+
+    function formatFileSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function handlePdfPicked(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      // التحقق الصارم من أن الملف بصيغة PDF فقط
+      const isPdfMime = file.type === 'application/pdf';
+      const isPdfExt = file.name.toLowerCase().endsWith('.pdf');
+
+      if (!isPdfMime && !isPdfExt) {
+        event.target.value = '';
+        appState.pickedPdfFile = null;
+        document.getElementById('selected-file-name').textContent = I18N[appState.lang].pickFilePrompt;
+        showToast(
+          appState.lang === 'ar'
+            ? 'عذراً! يُسمح بإضافة ملفات بصيغة PDF فقط (.pdf)'
+            : 'Invalid file! Only PDF (.pdf) files are allowed.',
+          true
+        );
+        return;
+      }
+
+      appState.pickedPdfFile = file;
+      document.getElementById('selected-file-name').textContent = `✅ ${file.name} (${formatFileSize(file.size)})`;
+
+      if (!document.getElementById('new-file-title').value.trim()) {
+        document.getElementById('new-file-title').value = file.name.replace(/\.pdf$/i, '');
+      }
+    }
+
+    async function addNewPdfFile(){const title=document.getElementById('new-file-title').value.trim(),category=document.getElementById('new-file-category').value.trim()||'عام',file=appState.pickedPdfFile;if(!file||!title){showToast('اختر ملف PDF وأدخل العنوان',true);return;}const id=freshId('pdf_');let uploaded=false,inserted=false;try{owner();await savePdfBlob(id,file);uploaded=true;checked(await CLOUD.from('study_files').insert({id,title,category,file_name:file.name,file_size:formatFileSize(file.size),visible:true}));inserted=true;appState.pickedPdfFile=null;for(const field of ['file-upload-input','new-file-title','new-file-category'])document.getElementById(field).value='';document.getElementById('selected-file-name').textContent=I18N[appState.lang].pickFilePrompt;await refreshView();showToast('تم رفع ونشر ملف PDF');}catch(e){if(uploaded&&!inserted){try{await deletePdfBlob(id);}catch(cleanup){console.error(cleanup);}}reportError(e);}}
+    async function toggleFileVisibility(id){try{owner();const file=appState.data.files.find(f=>f.id===id);if(!file)return;checked(await CLOUD.from('study_files').update({visible:!file.visible}).eq('id',id).select('id').single());await refreshView();showToast('تم تحديث ظهور الملف');}catch(e){reportError(e);}}
+    async function deleteFile(id){if(!confirm('حذف الملف والأسئلة المرتبطة به؟'))return;try{owner();checked(await CLOUD.from('study_files').update({visible:false}).eq('id',id).select('id').single());await deletePdfBlob(id);checked(await CLOUD.from('study_files').delete().eq('id',id).select('id').single());await refreshView();showToast('تم حذف الملف والأسئلة');}catch(e){try{await refreshView();}catch{}reportError(e);}}
+    function questionRow(file_id,item){const question=typeof item.question==='string'?item.question.trim():'',options=item.options,correct_index=Number(item.correctIndex);if(!file_id||!question||!Array.isArray(options)||options.length!==4||options.some(o=>typeof o!=='string'||!o.trim())||!Number.isInteger(correct_index)||correct_index<0||correct_index>3)throw Error('Invalid MCQ');return{id:freshId('q_'),file_id,question,options,correct_index,explanation:typeof item.explanation==='string'?item.explanation:''};}
+    async function addNewMcq(){try{owner();const fileId=document.getElementById('mcq-file-select').value;const row=questionRow(fileId,{question:document.getElementById('mcq-question-text').value,options:[0,1,2,3].map(i=>document.getElementById('mcq-opt-'+i).value),correctIndex:document.getElementById('mcq-correct-idx').value,explanation:document.getElementById('mcq-explanation').value});checked(await CLOUD.from('study_questions').insert(row));for(const field of ['mcq-question-text','mcq-opt-0','mcq-opt-1','mcq-opt-2','mcq-opt-3','mcq-explanation'])document.getElementById(field).value='';await refreshView();showToast('تمت إضافة السؤال');}catch(e){reportError(e);}}
+    async function deleteMcq(id){if(!confirm('حذف السؤال؟'))return;try{owner();checked(await CLOUD.from('study_questions').delete().eq('id',id).select('id').single());await refreshView();showToast('تم حذف السؤال');}catch(e){reportError(e);}}
+    async function importMcqsFromJson(event){const file=event.target.files[0];if(!file)return;try{owner();const parsed=JSON.parse(await file.text()),items=Array.isArray(parsed)?parsed:parsed.questions,target=document.getElementById('mcq-file-select').value;if(!Array.isArray(items)||!items.length||items.length>1000)throw Error('Invalid JSON');const rows=items.map(item=>questionRow(target,item));checked(await CLOUD.from('study_questions').insert(rows));await refreshView();showToast('تم استيراد الأسئلة');}catch(e){reportError(e);}finally{event.target.value='';}}
+    async function updateAdminPassword(){try{owner();const input=document.getElementById('new-admin-pass');if(input.value.length<10){showToast('استخدم كلمة مرور قوية من 10 أحرف على الأقل',true);return;}checked(await CLOUD.auth.updateUser({password:input.value}));input.value='';showToast('تم تحديث كلمة مرور المالك');}catch(e){reportError(e);}}
+    
+
+    function exportBackupJson() {
+      // استبعاد بصمة كلمة المرور من النسخة المصدرة للأمان
+      const safeExport = {
+        files: appState.data.files,
+        questions: appState.data.questions
+      };
+      const blob = new Blob([JSON.stringify(safeExport, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `pdf_quiz_backup_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+    }
+
+    async function resetDemoData(){try{await refreshView();showToast('تم تحديث البيانات من الخادم');}catch(e){reportError(e);}}
+
+    function renderAdminDashboard() {
+      document.getElementById('stat-files').textContent = appState.data.files.length;
+      document.getElementById('stat-questions').textContent = appState.data.questions.length;
+
+      const mcqSelect = document.getElementById('mcq-file-select');
+      mcqSelect.innerHTML = appState.data.files.map(f =>
+        `<option value="${f.id}">${escapeHtml(f.title)} (${escapeHtml(f.fileName)})</option>`
+      ).join('');
+
+      const filesList = document.getElementById('admin-files-list');
+      filesList.innerHTML = appState.data.files.map(file => `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700">
+          <div>
+            <div class="font-bold text-sm flex items-center gap-2 flex-wrap">
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-400">PDF</span>
+              <span>${escapeHtml(file.title)}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full ${file.visible ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400' : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300'}">
+                ${file.visible ? 'ظاهر للعامة' : 'مخفي'}
+              </span>
+            </div>
+            <div class="text-xs text-slate-500 mt-1">${escapeHtml(file.category)} • ${escapeHtml(file.fileName)} (${escapeHtml(file.fileSize || 'PDF')})</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openPdfPreview('${file.id}')" class="px-3 py-2 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100">
+              📄 فتح
+            </button>
+            <button onclick="toggleFileVisibility('${file.id}')" class="px-3 py-2 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100">
+              ${file.visible ? '🙈 إخفاء' : '👁️ إظهار'}
+            </button>
+            <button onclick="deleteFile('${file.id}')" class="px-3 py-2 rounded-lg text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-400 hover:opacity-90">
+              🗑️ حذف
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      const mcqsList = document.getElementById('admin-mcqs-list');
+      mcqsList.innerHTML = appState.data.questions.map((q, idx) => {
+        const parentFile = appState.data.files.find(f => f.id === q.fileId);
+        return `
+          <div class="flex items-start justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700">
+            <div>
+              <span class="text-[11px] font-bold text-brand-600 dark:text-brand-400">📄 ${escapeHtml(parentFile?.title || 'غير مرتبط')}</span>
+              <p class="font-bold text-sm mt-0.5">${idx + 1}. ${escapeHtml(q.question)}</p>
+              <p class="text-xs text-emerald-600 dark:text-emerald-400 mt-1">✅ ${escapeHtml(q.options[q.correctIndex])}</p>
+            </div>
+            <button onclick="deleteMcq('${q.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-400 shrink-0">
+              حذف
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * =========================================================================
+     * 10. أدوات مساعدة وتشغيل التطبيق
+     * =========================================================================
+     */
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let toastTimer;
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-msg').textContent = msg;
+      box.className = `px-5 py-3 rounded-2xl shadow-xl text-sm font-bold text-white flex items-center gap-2 ${isError ? 'bg-rose-600' : 'bg-slate-900 dark:bg-brand-600'}`;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+      }, 2600);
+    }
+
+    function renderAll() {
+      renderQuizzesView();
+      renderLibraryView();
+      if (appState.isAdmin) {
+        renderAdminDashboard();
+      }
+    }
+
+    window.onload = async function () {
+      await loadState();
+      applyTheme();
+      applyTranslations();
+      switchTab('quizzes');
+      window.addEventListener('focus',async()=>{if(!appState.isAdmin&&!appState.activeQuiz&&!appState.reviewModeFileId){try{await refreshView();}catch(e){console.error(e);}}});
+    };
+  </script>
+</body>
+</html>
